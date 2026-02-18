@@ -26,6 +26,9 @@ class Coin:
             pygame.draw.circle(screen, COLOR_COIN, (pos.centerx, pos.centery + int(offset_y)), 10)
 
 
+import pygame
+from src.config import *
+
 class Enemy:
     def __init__(self, x, y, patrol_start, patrol_end):
         self.rect = pygame.Rect(x, y, 32, 32)
@@ -49,19 +52,37 @@ class Enemy:
     def check_collision(self, player, particle_system):
         if not self.alive:
             return False
+        
+        if player.invincible_timer > 0:
+            if self.rect.colliderect(player.rect):
+                self.alive = False
+                player.score += 100
+                particle_system.emit(self.rect.centerx, self.rect.centery, COLOR_ENEMY, 30)
+            return False
             
         if self.rect.colliderect(player.rect):
-            if player.vel_y > 0 and player.rect.bottom - 10 < self.rect.top:
+            if player.physics.vel_y > 0 and player.rect.bottom - 10 < self.rect.top:
                 self.alive = False
-                player.vel_y = -PLAYER_JUMP_FORCE * 0.6
+                player.physics.vel_y = -PLAYER_JUMP_FORCE * 0.6
                 player.score += 50
                 particle_system.emit(self.rect.centerx, self.rect.centery, COLOR_ENEMY, 20)
                 return False
             else:
-                return True
+                return player.take_damage()
         return False
     
     def draw(self, screen, camera):
         if self.alive:
             pos = camera.apply(self.rect)
-            pygame.draw.rect(screen, COLOR_ENEMY, pos)
+            
+            pygame.draw.ellipse(screen, COLOR_ENEMY, pos)
+            
+            eye_offset = 6 if self.direction > 0 else -6
+            pygame.draw.circle(screen, (255, 255, 255), 
+                             (pos.centerx + eye_offset, pos.centery - 5), 4)
+            pygame.draw.circle(screen, (0, 0, 0), 
+                             (pos.centerx + eye_offset, pos.centery - 5), 2)
+            
+            foot_y = pos.bottom - 5
+            pygame.draw.circle(screen, (40, 160, 40), (pos.centerx - 8, foot_y), 5)
+            pygame.draw.circle(screen, (40, 160, 40), (pos.centerx + 8, foot_y), 5)

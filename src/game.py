@@ -33,10 +33,18 @@ class Game:
     
     def _update(self, dt):
         keys = pygame.key.get_pressed()
-        self.player.update(dt, keys, self.level.platforms, self.particle_system)
         
-        if self.level.update(dt, self.player, self.particle_system):
-            self._respawn_player()
+        all_platforms = self.level.get_all_solid_platforms()
+        self.player.update(dt, keys, all_platforms, self.particle_system)
+        
+        self.level.check_pipe_enter(self.player, keys, self.particle_system)
+        
+        result = self.level.update(dt, self.player, self.particle_system)
+        
+        if result == "game_over":
+            self._reset_game()
+        elif result == "level_complete":
+            pass
         
         if self.player.rect.y > LEVEL_HEIGHT:
             self._respawn_player()
@@ -52,6 +60,8 @@ class Game:
         self.player.speed_boost = 1.0
         self.player.jump_boost = 1.0
         self.player.boost_timer = 0
+        self.player.dash_cooldown = 0
+        self.player.can_dash = True
     
     def _reset_game(self):
         self.player = Player(100, 400)

@@ -26,11 +26,14 @@ class PowerUp:
         elif self.type == "jump":
             player.jump_boost = 1.3
             player.boost_timer = 5.0
+        elif self.type == "star":
+            player.invincible_timer = 8.0
     
     def _get_color(self):
         colors = {
             "speed": (0, 255, 255),
-            "jump": (255, 0, 255)
+            "jump": (255, 0, 255),
+            "star": (255, 215, 0)
         }
         return colors.get(self.type, (255, 255, 255))
     
@@ -40,4 +43,14 @@ class PowerUp:
             offset_y = math.sin(self.animation_time * 4) * 3
             pos = camera.apply(self.rect)
             color = self._get_color()
-            pygame.draw.rect(screen, color, (pos.x, pos.y + int(offset_y), pos.width, pos.height))
+            
+            if self.type == "star":
+                points = []
+                for i in range(5):
+                    angle = (i * 144 - 90) * 3.14159 / 180
+                    x = pos.centerx + math.cos(angle) * 12
+                    y = pos.centery + int(offset_y) + math.sin(angle) * 12
+                    points.append((x, y))
+                pygame.draw.polygon(screen, color, points)
+            else:
+                pygame.draw.rect(screen, color, (pos.x, pos.y + int(offset_y), pos.width, pos.height))

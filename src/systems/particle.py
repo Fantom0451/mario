@@ -35,7 +35,7 @@ class Particle:
         self.age += dt
         self.x += self.vel_x * dt
         self.y += self.vel_y * dt
-        self.vel_y += GRAVITY * dt * 0.5
+        self.vel_y += GRAVITY_NORMAL * dt * 0.5
         
         if self.age >= self.lifetime:
             self.active = False

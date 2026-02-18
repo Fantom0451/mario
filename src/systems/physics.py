@@ -10,8 +10,15 @@ class PhysicsBody:
         self.on_ground = False
         self.friction = 0.8
     
-    def apply_gravity(self, dt):
-        self.vel_y += GRAVITY * dt
+    def apply_gravity(self, dt, jump_held=False):
+        if self.vel_y < 0 and jump_held:
+            gravity = GRAVITY_JUMP_HOLD
+        elif self.vel_y > 0:
+            gravity = GRAVITY_FALL
+        else:
+            gravity = GRAVITY_NORMAL
+        
+        self.vel_y += gravity * dt
         self.vel_y = min(self.vel_y, PLAYER_MAX_FALL_SPEED)
     
     def apply_friction(self, dt):
